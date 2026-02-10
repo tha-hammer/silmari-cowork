@@ -929,7 +929,7 @@ describe('WSLManager', () => {
 
       try {
         await wslManager.executeCommand('Ubuntu', 'test');
-        fail('Should have thrown an error');
+        throw new Error('Should have thrown an error');
       } catch (err) {
         expect(err.message).not.toContain('secret123');
         expect(err.message).toContain('[REDACTED]');
