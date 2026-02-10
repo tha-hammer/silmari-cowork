@@ -36,11 +36,13 @@ Items are ordered by dependency. Implement in this order; later items assume ear
 
 **Learnings**: ConfigStore implemented with 100% test coverage (41 tests). Uses node-machine-id for encryption key derivation. Schema validation enforced by electron-store with custom migrations. For test isolation, ConfigStore accepts optional `cwd` parameter. Implementation documented in `specs/config-store/implementation.md`.
 
-### 3. Common / shared code
+### 3. Common / shared code ✅
 
-- [ ] Add `src/common/constants.js`, `errors.js`, `events.js`, `protocols.js`, `validators.js` per project-structure.
-- [ ] Define message protocol (command, response, ping/pong, event, error) per [specs/communication-bridge.md](specs/communication-bridge.md).
-- [ ] Define shared validation (e.g. username, password) per [specs/user-management.md](specs/user-management.md).
+- [x] Add `src/common/constants.js`, `errors.js`, `events.js`, `protocols.js`, `validators.js` per project-structure.
+- [x] Define message protocol (command, response, ping/pong, event, error) per [specs/communication-bridge.md](specs/communication-bridge.md).
+- [x] Define shared validation (e.g. username, password) per [specs/user-management.md](specs/user-management.md).
+
+**Learnings**: Implemented all five common modules with comprehensive exports. constants.js centralizes all application-wide values (ports, timeouts, validation rules). errors.js provides error hierarchy with 6 custom error classes and factory functions. protocols.js implements full WebSocket message protocol with builders and validators. events.js defines all event names for bridge, WSL, setup, config, IPC. validators.js implements username/password validation per user-management spec, plus security validation helpers. Test coverage: 140 tests for common modules, all passing. Documentation at `specs/common-modules/implementation.md`.
 
 ### 4. WSL2 manager (main process)
 
