@@ -44,13 +44,15 @@ Items are ordered by dependency. Implement in this order; later items assume ear
 
 **Learnings**: Implemented all five common modules with comprehensive exports. constants.js centralizes all application-wide values (ports, timeouts, validation rules). errors.js provides error hierarchy with 6 custom error classes and factory functions. protocols.js implements full WebSocket message protocol with builders and validators. events.js defines all event names for bridge, WSL, setup, config, IPC. validators.js implements username/password validation per user-management spec, plus security validation helpers. Test coverage: 140 tests for common modules, all passing. Documentation at `specs/common-modules/implementation.md`.
 
-### 4. WSL2 manager (main process)
+### 4. WSL2 manager (main process) ✅
 
-- [ ] Implement `src/main/wsl-manager.js` with interface from [specs/wsl2-management.md](specs/wsl2-management.md): detection (isWSLInstalled, isWSL2Enabled, listDistributions), installation (installWSL2, installUbuntu), lifecycle (start/stop/terminate), health (checkDistributionHealth, recoverDistribution), execution (executeCommand, executeScript).
-- [ ] Implement user creation and default user config per wsl2-management and [specs/user-management.md](specs/user-management.md) (createWSLUser, setDefaultUser, validation).
-- [ ] Implement bootstrap: copy and run `scripts/setup-wsl-environment.sh` in WSL2, stream progress events per wsl2-management.
-- [ ] Event emission: install-progress, reboot-required, distro-installed, bootstrap-progress, bootstrap-complete, distribution-stopped, recovery-*.
-- [ ] Unit tests: `src/main/__tests__/wsl-manager.test.js` (mocked exec/spawn) per testing-strategy.
+- [x] Implement `src/main/wsl-manager.js` with interface from [specs/wsl2-management.md](specs/wsl2-management.md): detection (isWSLInstalled, isWSL2Enabled, listDistributions), installation (installWSL2, installUbuntu), lifecycle (start/stop/terminate), health (checkDistributionHealth, recoverDistribution), execution (executeCommand, executeScript).
+- [x] Implement user creation and default user config per wsl2-management and [specs/user-management.md](specs/user-management.md) (createWSLUser, setDefaultUser, validation).
+- [x] Implement bootstrap: copy and run `scripts/setup-wsl-environment.sh` in WSL2, stream progress events per wsl2-management.
+- [x] Event emission: install-progress, reboot-required, distro-installed, bootstrap-progress, bootstrap-complete, distribution-stopped, recovery-*.
+- [x] Unit tests: `src/main/__tests__/wsl-manager.test.js` (mocked exec/spawn) per testing-strategy.
+
+**Learnings**: WSL manager fully implemented with 64 comprehensive tests covering all aspects of WSL2 management. All detection, installation, lifecycle, health, execution, user management, and bootstrap features are complete. Event-driven architecture implemented for progress updates during installation and bootstrap. Security features include input validation and error sanitization to prevent command injection. 228 total tests passing across all modules (common, config-store, and wsl-manager). Implementation documented in `specs/wsl-manager/implementation.md`. Git tag `0.0.3` created.
 
 ### 5. WSL2 bootstrap script
 
