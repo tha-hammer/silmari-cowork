@@ -54,10 +54,12 @@ Items are ordered by dependency. Implement in this order; later items assume ear
 
 **Learnings**: WSL manager fully implemented with 64 comprehensive tests covering all aspects of WSL2 management. All detection, installation, lifecycle, health, execution, user management, and bootstrap features are complete. Event-driven architecture implemented for progress updates during installation and bootstrap. Security features include input validation and error sanitization to prevent command injection. 228 total tests passing across all modules (common, config-store, and wsl-manager). Implementation documented in `specs/wsl-manager/implementation.md`. Git tag `0.0.3` created.
 
-### 5. WSL2 bootstrap script
+### 5. WSL2 bootstrap script ✅
 
-- [ ] Create `scripts/setup-wsl-environment.sh`: apt update, Node.js LTS, git, build-essential, workspace dir, and placeholder for Claude Dev / bridge setup per [specs/wsl2-management.md](specs/wsl2-management.md).
-- [ ] Make script idempotent and safe (set -e, clear messages).
+- [x] Create `scripts/setup-wsl-environment.sh`: apt update, Node.js LTS, git, build-essential, workspace dir, and placeholder for Claude Dev / bridge setup per [specs/wsl2-management.md](specs/wsl2-management.md).
+- [x] Make script idempotent and safe (set -e, clear messages).
+
+**Learnings**: Bootstrap script fully implemented with idempotent checks throughout. Installs Node.js LTS (v18+), git, and build-essential packages. Creates ~/claude-workspace directory with proper permissions. Features clear progress messages and robust error handling (set -e, set -u). Detects existing installations to avoid redundant work, including version checks that automatically upgrade outdated Node.js installations. Script is executable (chmod +x) and syntax-verified with shellcheck. Includes placeholder section for Claude Dev integration (implementation TBD pending Claude Dev availability).
 
 ### 6. Bridge server (runs inside WSL2)
 
