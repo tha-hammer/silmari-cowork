@@ -80,6 +80,17 @@ describe('ipc-handlers', () => {
       expect(mockWslManager.installWSL2).toHaveBeenCalled();
     });
 
+    it('registers setup:installUbuntu handler', async () => {
+      registerSetupHandlers(mainWindow, mockConfig, mockWslManager);
+
+      const handler = ipcMain.handle.mock.calls.find(c => c[0] === IPC_CHANNELS.SETUP_INSTALL_UBUNTU);
+      expect(handler).toBeDefined();
+
+      const invoke = handler[1];
+      await invoke(null);
+      expect(mockWslManager.installUbuntu).toHaveBeenCalled();
+    });
+
     it('registers setup:createUser handler', async () => {
       registerSetupHandlers(mainWindow, mockConfig, mockWslManager);
 

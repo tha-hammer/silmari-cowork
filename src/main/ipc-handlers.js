@@ -46,6 +46,11 @@ function registerSetupHandlers(mainWindow, config, wslManager) {
     return { success: true };
   });
 
+  ipcMain.handle(IPC_CHANNELS.SETUP_INSTALL_UBUNTU, async () => {
+    await wslManager.installUbuntu();
+    return { success: true };
+  });
+
   ipcMain.handle(IPC_CHANNELS.SETUP_CREATE_USER, async (event, username, password) => {
     const { distro } = config.getWSLConfig();
     await wslManager.createWSLUser(distro, username, password);

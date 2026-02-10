@@ -97,13 +97,15 @@ Items are ordered by dependency. Implement in this order; later items assume ear
 
 **Learnings**: ipc-handlers exports registerSetupHandlers, registerConfigHandlers, registerClaudeHandlers, registerWindowHandlers. Main index registers setup, config, and window on every startup; registerClaudeHandlers will be called from normal startup (item 12) when the bridge is connected. Preload API modules are factories returning plain objects; event listeners return unsubscribe functions. Implementation contracts documented in `specs/ipc-handlers/implementation.md` and `specs/preload/implementation.md`. Bridge server stop() now guards client.close with typeof check so test mocks without close() do not throw. Index test updated with mockWindow.isDestroyed, config.getWSLConfig, mocked wsl-manager and electron ipcMain.
 
-### 10. First-run and setup wizard UI
+### 10. First-run and setup wizard UI ✅
 
-- [ ] Implement first-run flow in main: show setup wizard, wire IPC handlers to WSL manager and config, on setup-complete mark config and transition to normal flow per application-lifecycle.
-- [ ] Renderer: implement setup wizard screens per [specs/user-interface.md](specs/user-interface.md): WelcomeScreen, SystemCheckScreen, UserCreationScreen, InstallationProgressScreen, SetupCompleteScreen.
-- [ ] Use vanilla JS or React as per technology-stack; ensure UI calls systemAPI (checkWindows, checkVirtualization, installWSL2, installUbuntu, createUser, bootstrapEnvironment, onBootstrapProgress).
-- [ ] Styles: `src/renderer/styles/main.css`, `setup-wizard.css`; follow CSS variables in user-interface (colors, typography, spacing).
-- [ ] Shared components if needed: Button, Input, ProgressBar, Modal per project-structure.
+- [x] Implement first-run flow in main: show setup wizard, wire IPC handlers to WSL manager and config, on setup-complete mark config and send show-main-interface per application-lifecycle.
+- [x] Renderer: implement setup wizard screens per [specs/user-interface.md](specs/user-interface.md): WelcomeScreen, SystemCheckScreen, UserCreationScreen, InstallationProgressScreen, SetupCompleteScreen.
+- [x] Use vanilla JS (ES modules); UI calls systemAPI (checkSystem, installWSL2, installUbuntu, createUser, bootstrap, onSetupProgress, completeSetup).
+- [x] Styles: `src/renderer/styles/main.css`, `setup-wizard.css`; CSS variables per user-interface (colors, typography, spacing).
+- [x] Shared components: Button, Input, ProgressBar, Modal in `src/renderer/components/common/`.
+
+**Learnings**: Main listens for IPC channel `setup-complete` (once), calls `config.markSetupComplete()` then sends `show-main-interface`. Preload exposes `appAPI.on(channel, callback)` for allowlisted channels (show-setup-wizard, show-main-interface) and `systemAPI.completeSetup()` to send setup-complete. Added IPC channel `setup:installUbuntu` and events `SETUP_INSTALL_UBUNTU`, `SETUP_COMPLETE`. Renderer uses ES modules; ESLint override for `src/renderer/**/*.js` with sourceType: 'module'. Implementation documented in `specs/setup-wizard/implementation.md`.
 
 ### 11. Main application UI
 
@@ -182,7 +184,7 @@ The `schema/` folder defines generic backend (processors, endpoints, handlers, e
 ## Completion Checklist (high level)
 
 - [x] `src/` exists with main, renderer, preload, bridge-server, common.
-- [ ] `npm run start` launches Electron; first run shows setup wizard.
+- [x] `npm run start` launches Electron; first run shows setup wizard.
 - [ ] Setup wizard completes: WSL2 + Ubuntu install, user creation, bootstrap; then main UI shows.
 - [ ] Main UI shows connection status and Claude interface; commands reach bridge (stub or real Claude Dev).
 - [ ] Config persists (electron-store); window state restores.

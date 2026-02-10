@@ -14,4 +14,11 @@ module.exports = {
     'no-unused-vars': 'warn',
     'no-console': 'off',
   },
+  overrides: [
+    {
+      files: ['src/renderer/**/*.js'],
+      parserOptions: { sourceType: 'module' },
+      env: { browser: true, node: false },
+    },
+  ],
 };

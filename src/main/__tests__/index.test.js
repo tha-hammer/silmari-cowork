@@ -12,6 +12,7 @@ describe('main process entry (index.js)', () => {
   let mockConfig;
   let mockWindow;
   let createMainWindowFn;
+  let mockIpcMainOnce;
 
   beforeEach(() => {
     createMainWindowFn = jest.fn();
@@ -32,7 +33,8 @@ describe('main process entry (index.js)', () => {
       getWindowState: jest.fn(() => ({ width: 1200, height: 800 })),
       getWSLConfig: jest.fn(() => ({ distro: 'Ubuntu', username: 'user', credentialsSet: false })),
       saveWindowState: jest.fn(),
-      isFirstRun: jest.fn()
+      isFirstRun: jest.fn(),
+      markSetupComplete: jest.fn()
     };
 
     const ConfigStore = jest.fn(() => mockConfig);
@@ -58,9 +60,10 @@ describe('main process entry (index.js)', () => {
     };
 
     jest.resetModules();
+    mockIpcMainOnce = jest.fn();
     jest.doMock('electron', () => ({
       app: mockApp,
-      ipcMain: { handle: jest.fn() }
+      ipcMain: { handle: jest.fn(), once: mockIpcMainOnce }
     }));
     jest.doMock('../config-store', () => ConfigStore);
     jest.doMock('../window-manager', () => ({ createMainWindow: createMainWindowFn }));
@@ -107,6 +110,27 @@ describe('main process entry (index.js)', () => {
 
     setImmediate(() => {
       setImmediate(() => {
+        expect(mockWindow.webContents.send).toHaveBeenCalledWith('show-main-interface');
+        done();
+      });
+    });
+  });
+
+  it('on setup-complete marks config and sends show-main-interface', (done) => {
+    mockConfig.isFirstRun.mockReturnValue(true);
+    const { IPC_CHANNELS } = require('../../common/events');
+
+    require('../index');
+
+    setImmediate(() => {
+      const onceCalls = mockIpcMainOnce.mock.calls;
+      const setupCompleteCall = onceCalls.find(c => c[0] === IPC_CHANNELS.SETUP_COMPLETE);
+      expect(setupCompleteCall).toBeDefined();
+      const callback = setupCompleteCall[1];
+      callback();
+      expect(mockConfig.markSetupComplete).toHaveBeenCalled();
+      setImmediate(() => {
+        expect(mockWindow.webContents.send).toHaveBeenCalledWith('show-setup-wizard');
         expect(mockWindow.webContents.send).toHaveBeenCalledWith('show-main-interface');
         done();
       });

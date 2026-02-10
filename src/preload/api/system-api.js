@@ -17,6 +17,10 @@ function createSystemAPI() {
       return ipcRenderer.invoke(IPC_CHANNELS.SETUP_INSTALL_WSL2);
     },
 
+    installUbuntu() {
+      return ipcRenderer.invoke(IPC_CHANNELS.SETUP_INSTALL_UBUNTU);
+    },
+
     createUser(username, password) {
       return ipcRenderer.invoke(IPC_CHANNELS.SETUP_CREATE_USER, username, password);
     },
@@ -29,6 +33,10 @@ function createSystemAPI() {
       const fn = (event, data) => callback(data);
       ipcRenderer.on('setup-progress', fn);
       return () => ipcRenderer.removeListener('setup-progress', fn);
+    },
+
+    completeSetup() {
+      ipcRenderer.send(IPC_CHANNELS.SETUP_COMPLETE);
     }
   };
 }

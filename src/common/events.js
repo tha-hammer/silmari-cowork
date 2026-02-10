@@ -99,8 +99,10 @@ const IPC_CHANNELS = {
   // Setup channels
   SETUP_CHECK_SYSTEM: 'setup:checkSystem',
   SETUP_INSTALL_WSL2: 'setup:installWSL2',
+  SETUP_INSTALL_UBUNTU: 'setup:installUbuntu',
   SETUP_CREATE_USER: 'setup:createUser',
   SETUP_BOOTSTRAP: 'setup:bootstrap',
+  SETUP_COMPLETE: 'setup-complete',
   
   // Claude channels
   CLAUDE_EXECUTE: 'claude:execute',

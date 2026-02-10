@@ -1,6 +1,6 @@
 'use strict';
 
-const { app } = require('electron');
+const { app, ipcMain } = require('electron');
 const ConfigStore = require('./config-store');
 const windowManager = require('./window-manager');
 const WSLManager = require('./wsl-manager');
@@ -9,6 +9,7 @@ const {
   registerConfigHandlers,
   registerWindowHandlers
 } = require('./ipc-handlers');
+const { IPC_CHANNELS } = require('../common/events');
 
 let mainWindow = null;
 let config = null;
@@ -50,6 +51,12 @@ function onReady() {
   registerWindowHandlers(mainWindow);
 
   if (config.isFirstRun()) {
+    ipcMain.once(IPC_CHANNELS.SETUP_COMPLETE, () => {
+      config.markSetupComplete();
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('show-main-interface');
+      }
+    });
     mainWindow.webContents.once('did-finish-load', () => {
       mainWindow.webContents.send('show-setup-wizard');
     });

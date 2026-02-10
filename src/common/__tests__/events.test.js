@@ -55,6 +55,8 @@ describe('Event constants', () => {
   it('should export IPC_CHANNELS', () => {
     expect(IPC_CHANNELS).toBeDefined();
     expect(IPC_CHANNELS.SETUP_CHECK_SYSTEM).toBe('setup:checkSystem');
+    expect(IPC_CHANNELS.SETUP_INSTALL_UBUNTU).toBe('setup:installUbuntu');
+    expect(IPC_CHANNELS.SETUP_COMPLETE).toBe('setup-complete');
     expect(IPC_CHANNELS.CLAUDE_EXECUTE).toBe('claude:execute');
     expect(IPC_CHANNELS.CONFIG_GET).toBe('config:get');
   });
