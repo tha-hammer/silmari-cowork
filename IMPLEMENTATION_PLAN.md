@@ -27,12 +27,14 @@ Items are ordered by dependency. Implement in this order; later items assume ear
 
 **Learnings**: ESLint needed `env.jest: true` for `describe`/`it`/`expect`. `npm install` requires write access to `~/.cache/electron` (use full permissions if in sandbox). Git tag `0.0.0` created; `git push` skipped (no remote configured).
 
-### 2. Configuration store (main process)
+### 2. Configuration store (main process) ✅
 
-- [ ] Implement `src/main/config-store.js`: electron-store wrapper with schema from [specs/configuration-management.md](specs/configuration-management.md) (isFirstRun, setupCompleted, wslDistro, wslUsername, bridgePort, bridgeHost, preferences, windowState).
-- [ ] Add encryption for sensitive values (WSL credentials) per [specs/security.md](specs/security.md) and configuration-management.
-- [ ] Add migration support and convenience methods (e.g. `getWSLConfig()`, `getBridgeConfig()`, `saveWindowState()`, `markSetupComplete()`).
-- [ ] Unit tests: `src/main/__tests__/config-store.test.js`.
+- [x] Implement `src/main/config-store.js`: electron-store wrapper with schema from [specs/configuration-management.md](specs/configuration-management.md) (isFirstRun, setupCompleted, wslDistro, wslUsername, bridgePort, bridgeHost, preferences, windowState).
+- [x] Add encryption for sensitive values (WSL credentials) per [specs/security.md](specs/security.md) and configuration-management.
+- [x] Add migration support and convenience methods (e.g. `getWSLConfig()`, `getBridgeConfig()`, `saveWindowState()`, `markSetupComplete()`).
+- [x] Unit tests: `src/main/__tests__/config-store.test.js`.
+
+**Learnings**: ConfigStore implemented with 100% test coverage (41 tests). Uses node-machine-id for encryption key derivation. Schema validation enforced by electron-store with custom migrations. For test isolation, ConfigStore accepts optional `cwd` parameter. Implementation documented in `specs/config-store/implementation.md`.
 
 ### 3. Common / shared code
 
