@@ -25,6 +25,8 @@ Items are ordered by dependency. Implement in this order; later items assume ear
 - [x] Add Jest config (`jest.config.js`) per [specs/testing-strategy.md](specs/testing-strategy.md).
 - [x] Add `.gitignore` (`.cursorignore` skipped – write denied in environment).
 
+**Learnings**: ESLint needed `env.jest: true` for `describe`/`it`/`expect`. `npm install` requires write access to `~/.cache/electron` (use full permissions if in sandbox). Git tag `0.0.0` created; `git push` skipped (no remote configured).
+
 ### 2. Configuration store (main process)
 
 - [ ] Implement `src/main/config-store.js`: electron-store wrapper with schema from [specs/configuration-management.md](specs/configuration-management.md) (isFirstRun, setupCompleted, wslDistro, wslUsername, bridgePort, bridgeHost, preferences, windowState).
