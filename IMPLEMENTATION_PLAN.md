@@ -89,11 +89,13 @@ Items are ordered by dependency. Implement in this order; later items assume ear
 
 **Learnings**: Window manager implemented with createMainWindow(config) and saveWindowState(window, config). Main entry uses ConfigStore and window-manager; on ready sends `show-setup-wizard` or `show-main-interface` based on config.isFirstRun(). Unit tests for index use jest.doMock to assert config init, recordLaunch, createMainWindow, and IPC channel. Fixed claude-bridge test isolation: "should generate unique IDs" and "should process queued messages after reconnection" now resolve/await pending commands so afterEach disconnect does not cause unhandled rejections; "should emit disconnected event" now connects before emitting close; afterEach triggers close path before disconnect to settle pending. One test skipped with reason: "should stop reconnecting after max attempts" (timing-dependent, reconnect-failed emission). Implementation documented in `specs/window-manager/implementation.md`.
 
-### 9. IPC and preload
+### 9. IPC and preload ✅
 
-- [ ] Implement `src/main/ipc-handlers.js`: register handlers for setup (setup:checkSystem, setup:installWSL2, setup:createUser, setup:bootstrap), claude (claude:execute, claude:status, claude:ping), config (config:getPreferences, config:setPreference), and forward bridge events to renderer per communication-bridge and application-lifecycle.
-- [ ] Implement `src/preload/preload.js`: contextBridge.exposeInMainWorld for claudeAPI, configAPI, systemAPI (or window-api) per project-structure and communication-bridge.
-- [ ] Implement preload API modules: `src/preload/api/claude-api.js`, `config-api.js`, `system-api.js`, `window-api.js` with no node leakage.
+- [x] Implement `src/main/ipc-handlers.js`: register handlers for setup (setup:checkSystem, setup:installWSL2, setup:createUser, setup:bootstrap), claude (claude:execute, claude:status, claude:ping), config (config:getPreferences, config:setPreference), and forward bridge events to renderer per communication-bridge and application-lifecycle.
+- [x] Implement `src/preload/preload.js`: contextBridge.exposeInMainWorld for claudeAPI, configAPI, systemAPI, windowAPI per project-structure and communication-bridge.
+- [x] Implement preload API modules: `src/preload/api/claude-api.js`, `config-api.js`, `system-api.js`, `window-api.js` with no node leakage.
+
+**Learnings**: ipc-handlers exports registerSetupHandlers, registerConfigHandlers, registerClaudeHandlers, registerWindowHandlers. Main index registers setup, config, and window on every startup; registerClaudeHandlers will be called from normal startup (item 12) when the bridge is connected. Preload API modules are factories returning plain objects; event listeners return unsubscribe functions. Implementation contracts documented in `specs/ipc-handlers/implementation.md` and `specs/preload/implementation.md`. Bridge server stop() now guards client.close with typeof check so test mocks without close() do not throw. Index test updated with mockWindow.isDestroyed, config.getWSLConfig, mocked wsl-manager and electron ipcMain.
 
 ### 10. First-run and setup wizard UI
 

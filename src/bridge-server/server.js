@@ -235,7 +235,7 @@ class BridgeServer {
     // Close all client connections
     for (const client of this.clients) {
       try {
-        if (client.readyState === WebSocket.OPEN) {
+        if (client.readyState === WebSocket.OPEN && typeof client.close === 'function') {
           client.close();
         }
       } catch (error) {

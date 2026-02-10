@@ -17,6 +17,7 @@ describe('main process entry (index.js)', () => {
     createMainWindowFn = jest.fn();
     mockWindow = {
       on: jest.fn(),
+      isDestroyed: jest.fn(() => false),
       webContents: {
         send: jest.fn(),
         once: jest.fn((event, cb) => {
@@ -29,11 +30,20 @@ describe('main process entry (index.js)', () => {
     mockConfig = {
       recordLaunch: jest.fn(),
       getWindowState: jest.fn(() => ({ width: 1200, height: 800 })),
+      getWSLConfig: jest.fn(() => ({ distro: 'Ubuntu', username: 'user', credentialsSet: false })),
       saveWindowState: jest.fn(),
       isFirstRun: jest.fn()
     };
 
     const ConfigStore = jest.fn(() => mockConfig);
+    const mockWslManager = {
+      on: jest.fn(),
+      isWSLInstalled: jest.fn(),
+      isWSL2Enabled: jest.fn(),
+      installWSL2: jest.fn(),
+      createWSLUser: jest.fn(),
+      bootstrapEnvironment: jest.fn()
+    };
 
     mockApp = {
       requestSingleInstanceLock: jest.fn(() => true),
@@ -48,15 +58,20 @@ describe('main process entry (index.js)', () => {
     };
 
     jest.resetModules();
-    jest.doMock('electron', () => ({ app: mockApp }));
+    jest.doMock('electron', () => ({
+      app: mockApp,
+      ipcMain: { handle: jest.fn() }
+    }));
     jest.doMock('../config-store', () => ConfigStore);
     jest.doMock('../window-manager', () => ({ createMainWindow: createMainWindowFn }));
+    jest.doMock('../wsl-manager', () => jest.fn(() => mockWslManager));
   });
 
   afterEach(() => {
     jest.dontMock('electron');
     jest.dontMock('../config-store');
     jest.dontMock('../window-manager');
+    jest.dontMock('../wsl-manager');
   });
 
   it('initializes config, records launch, creates window via window-manager', (done) => {

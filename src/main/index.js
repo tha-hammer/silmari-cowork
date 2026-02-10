@@ -3,9 +3,16 @@
 const { app } = require('electron');
 const ConfigStore = require('./config-store');
 const windowManager = require('./window-manager');
+const WSLManager = require('./wsl-manager');
+const {
+  registerSetupHandlers,
+  registerConfigHandlers,
+  registerWindowHandlers
+} = require('./ipc-handlers');
 
 let mainWindow = null;
 let config = null;
+let wslManager = null;
 
 const gotTheLock = app.requestSingleInstanceLock();
 
@@ -36,6 +43,11 @@ function onReady() {
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
+
+  wslManager = new WSLManager();
+  registerSetupHandlers(mainWindow, config, wslManager);
+  registerConfigHandlers(mainWindow, config);
+  registerWindowHandlers(mainWindow);
 
   if (config.isFirstRun()) {
     mainWindow.webContents.once('did-finish-load', () => {
