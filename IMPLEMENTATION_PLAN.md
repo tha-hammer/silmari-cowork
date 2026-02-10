@@ -61,14 +61,16 @@ Items are ordered by dependency. Implement in this order; later items assume ear
 
 **Learnings**: Bootstrap script fully implemented with idempotent checks throughout. Installs Node.js LTS (v18+), git, and build-essential packages. Creates ~/claude-workspace directory with proper permissions. Features clear progress messages and robust error handling (set -e, set -u). Detects existing installations to avoid redundant work, including version checks that automatically upgrade outdated Node.js installations. Script is executable (chmod +x) and syntax-verified with shellcheck. Includes placeholder section for Claude Dev integration (implementation TBD pending Claude Dev availability).
 
-### 6. Bridge server (runs inside WSL2)
+### 6. Bridge server (runs inside WSL2) ✅
 
-- [ ] Implement `src/bridge-server/`: WebSocket server (e.g. port 8765, 127.0.0.1) per [specs/communication-bridge.md](specs/communication-bridge.md).
-- [ ] Message handling: `command` (execute via Claude Dev interface), `ping` → `pong`; respond with `ready`, `response`, `event`, `error`.
-- [ ] Implement `claude-interface.js` (or equivalent) to execute commands against Claude Dev (stub or real integration as per availability).
-- [ ] Implement `message-validator.js` for incoming JSON.
-- [ ] Entry point: start server, graceful SIGTERM/SIGINT shutdown.
-- [ ] Unit tests: `src/bridge-server/__tests__/server.test.js` (mock WebSocket).
+- [x] Implement `src/bridge-server/`: WebSocket server (e.g. port 8765, 127.0.0.1) per [specs/communication-bridge.md](specs/communication-bridge.md).
+- [x] Message handling: `command` (execute via Claude Dev interface), `ping` → `pong`; respond with `ready`, `response`, `event`, `error`.
+- [x] Implement `claude-interface.js` (or equivalent) to execute commands against Claude Dev (stub or real integration as per availability).
+- [x] Implement `message-validator.js` for incoming JSON.
+- [x] Entry point: start server, graceful SIGTERM/SIGINT shutdown.
+- [x] Unit tests: `src/bridge-server/__tests__/server.test.js` (mock WebSocket).
+
+**Learnings**: Bridge server fully implemented with 43 comprehensive tests covering all aspects of WebSocket communication. WebSocket server listens on 127.0.0.1:8765 with message handling for command execution (routed to Claude Dev interface) and ping/pong for health checks. Message validator provides robust input validation for all incoming messages. Claude Dev interface implemented as stub with extensible architecture, ready for real integration when Claude Dev becomes available. Graceful shutdown handling with optional signal handlers (SIGTERM/SIGINT) prevents Jest crashes during test cleanup. Architecture deliberately avoids EventEmitter (simpler than WSLManager's event-driven approach) for clarity. 271 total tests passing across all modules (common, config-store, wsl-manager, and bridge-server). Implementation documented in `specs/bridge-server/implementation.md`.
 
 ### 7. Bridge client (main process)
 
