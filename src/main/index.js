@@ -1,7 +1,11 @@
-const { app, BrowserWindow } = require('electron');
-const path = require('path');
+'use strict';
+
+const { app } = require('electron');
+const ConfigStore = require('./config-store');
+const windowManager = require('./window-manager');
 
 let mainWindow = null;
+let config = null;
 
 const gotTheLock = app.requestSingleInstanceLock();
 
@@ -15,12 +19,7 @@ if (!gotTheLock) {
     }
   });
 
-  app.whenReady().then(() => {
-    mainWindow = createMainWindow();
-    mainWindow.on('closed', () => {
-      mainWindow = null;
-    });
-  });
+  app.whenReady().then(onReady);
 
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') {
@@ -29,24 +28,22 @@ if (!gotTheLock) {
   });
 }
 
-function createMainWindow() {
-  const preloadPath = path.join(__dirname, '../preload/preload.js');
-  const window = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    show: false,
-    webPreferences: {
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-      preload: preloadPath,
-    },
+function onReady() {
+  config = new ConfigStore();
+  config.recordLaunch();
+
+  mainWindow = windowManager.createMainWindow(config);
+  mainWindow.on('closed', () => {
+    mainWindow = null;
   });
 
-  window.loadFile(path.join(__dirname, '../renderer/index.html'));
-  window.once('ready-to-show', () => {
-    window.show();
-  });
-
-  return window;
+  if (config.isFirstRun()) {
+    mainWindow.webContents.once('did-finish-load', () => {
+      mainWindow.webContents.send('show-setup-wizard');
+    });
+  } else {
+    mainWindow.webContents.once('did-finish-load', () => {
+      mainWindow.webContents.send('show-main-interface');
+    });
+  }
 }
